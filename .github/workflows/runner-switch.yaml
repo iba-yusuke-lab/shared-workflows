@@ -70,6 +70,7 @@ jobs:
           permission-issues: write
           # GitHub App の権限名は actions_variables で、action.yml の入力の一覧にはないが、action は permission- で始まる入力を全部読んで権限名に直す（実行時に Unexpected input の警告が出るが、権限は付く）。
           # ref: https://github.com/actions/create-github-app-token/blob/64ab729a6294000f5aa4a4bc0b73d1f32bc45510/lib/get-permissions-from-inputs.js#L10-L14
+          # arbitre ignore=unknown-action-input
           permission-actions-variables: write
 
       # ログには使用量もリポジトリ名も出さない（README の「public のリポジトリに置くための決まり」）。

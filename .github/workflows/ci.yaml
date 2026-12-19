@@ -25,7 +25,7 @@ jobs:
   gha-lint:
     name: GitHub Actions CI
     permissions:
-      contents: read # checkout と zizmor の online-audits
+      contents: read # checkout と arbitre の online の検査
     strategy:
       matrix:
         # runner は、reusable workflow に渡すランナー。
