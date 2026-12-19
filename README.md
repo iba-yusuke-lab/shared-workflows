@@ -4,7 +4,7 @@
 
 | 置いてあるもの | 中身 |
 | --- | --- |
-| [GitHub Actions CI](#github-actions-ci)（`gha-lint.yaml`） | ワークフローを zizmor・actionlint・ghalint と独自の規約で検査する reusable workflow |
+| [GitHub Actions CI](#github-actions-ci)（`gha-lint.yaml`） | ワークフローを arbitre・ghalint と独自の規約で検査する reusable workflow |
 | [Gitleaks](#gitleaks)（`gitleaks.yaml`） | PR で積んだコミットのクレデンシャルを gitleaks で検査する reusable workflow |
 | [Runner Switch](#runner-switch)（`runner-switch.yaml`） | Blacksmith の使用量を見て、org のリポジトリのランナーを切り替える bot |
 
@@ -31,26 +31,30 @@ jobs:
   lint:
     name: GitHub Actions CI
     permissions:
-      contents: read # checkout と zizmor の online-audits
+      contents: read # checkout と arbitre の online の検査
     uses: iba-yusuke-lab/shared-workflows/.github/workflows/gha-lint.yaml@<SHA> # v1.0.0
     with:
       runner: ${{ vars.RUNNER || 'blacksmith-2vcpu-ubuntu-2404' }}
 ```
 
 - `runner` を呼ぶ側から渡すのは、`vars.RUNNER` を呼ぶ側のリポジトリの変数で決めるため
-- 呼ぶ側のリポジトリの「使える action」の設定には、ここで使う `zizmorcore/zizmor-action` と `raven-actions/actionlint` も許可しておく
-  - 同じ org の reusable workflow は「Allow OWNER」で通るが、その中の action は呼ぶ側の設定で判定される
+- 同じ org の reusable workflow は「Allow OWNER」で通るが、その中の action は呼ぶ側のリポジトリの「使える action」の設定で判定される
+  - arbitre と ghalint は action を使わずに GitHub Releases から落とすので、呼ぶ側で許可する action は `actions/checkout` だけ
 - 中身を変えたら、タグを打って呼ぶ側の SHA を上げる
 
 ## GitHub Actions CI
 
-呼ぶ側の `.github/workflows/` と `.github/actions/` を、zizmor（pedantic）・actionlint・ghalint と独自の規約（`defaults.run.shell: bash` と全ステップの `name`）で検査する。
+呼ぶ側の `.github/workflows/` と `.github/actions/` を、arbitre・ghalint と独自の規約（`defaults.run.shell: bash` と全ステップの `name`）で検査する。
 
-- lint のバージョンは、呼ぶ側の `mise.toml` に `aqua:zizmorcore/zizmor` などがあればそれを、なければ `gha-lint.yaml` の既定値を使う
+arbitre は actionlint の fork で、actionlint の検査と、zizmor の監査に対応するルールを 1 つで持つ。
+
+- lint のバージョンは、呼ぶ側の `mise.toml` に `github:jdx/arbitre` などがあればそれを、なければ `gha-lint.yaml` の既定値を使う
 - shellcheck の規則は、呼ぶ側の `mise.toml` の `env.SHELLCHECK_OPTS`、`.shellcheckrc` の順に探す
 - shellcheck の配布物は、呼ぶ側の `mise.lock` に shellcheck があればその URL とチェックサムで、なければ `gha-lint.yaml` に固定した URL とチェックサムで確かめる
   - ランナーの CPU に合わせて、`mise.lock` の `linux-x64` か `linux-arm64` を使うので、`runner` には x64 か Arm の Linux ランナーを渡す
-- zizmor・actionlint・ghalint の設定（`.github/zizmor.yml`・`.github/actionlint.yaml`・`.github/ghalint.yaml`）は、それぞれの道具が呼ぶ側のリポジトリから読む
+- arbitre・ghalint の設定（`.github/arbitre.yaml`・`.github/ghalint.yaml`）は、それぞれの道具が呼ぶ側のリポジトリから読む
+  - arbitre は `.github/arbitre.yaml` がなければ `.github/actionlint.yaml` を読み、どちらにも `profile` がなければ `default` の profile で検査する
+  - arbitre は `.github/zizmor.yml` を読まないので、zizmor の設定は `.github/arbitre.yaml` に移す
 
 ## Gitleaks
 
