@@ -56,11 +56,11 @@ jobs:
       # 見張るリポジトリと、状態を置くこのリポジトリの変数を書く短命トークンを、iba-lab-bot の秘密鍵から作る。
       # repositories を書いているのは、トークンが届く範囲を見張るリポジトリとこのリポジトリだけにするため（owner だけを書くと install 先の全リポジトリに広がる）。
       # 権限は permission-* で、この bot が使う 3 つだけに絞る（GitHub App が持つほかの権限は、ほかのワークフローのためのもので、ここでは使わない）。
-      # ref（repositories）: https://github.com/actions/create-github-app-token/tree/64ab729a6294000f5aa4a4bc0b73d1f32bc45510#repositories
-      # ref（permission-*）: https://github.com/actions/create-github-app-token/tree/64ab729a6294000f5aa4a4bc0b73d1f32bc45510#permission-permission-name
+      # ref（repositories）: https://github.com/actions/create-github-app-token/tree/acaece7d8da19e4b5d04e168913c70a76932682e#repositories
+      # ref（permission-*）: https://github.com/actions/create-github-app-token/tree/acaece7d8da19e4b5d04e168913c70a76932682e#permission-permission-name
       - name: Create GitHub App token
         id: app-token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ vars.IBA_LAB_BOT_CLIENT_ID }}
           private-key: ${{ secrets.IBA_LAB_BOT_PRIVATE_KEY }}
@@ -69,7 +69,7 @@ jobs:
           permission-actions: read
           permission-issues: write
           # GitHub App の権限名は actions_variables で、action.yml の入力の一覧にはないが、action は permission- で始まる入力を全部読んで権限名に直す（実行時に Unexpected input の警告が出るが、権限は付く）。
-          # ref: https://github.com/actions/create-github-app-token/blob/64ab729a6294000f5aa4a4bc0b73d1f32bc45510/lib/get-permissions-from-inputs.js#L10-L14
+          # ref: https://github.com/actions/create-github-app-token/blob/acaece7d8da19e4b5d04e168913c70a76932682e/lib/get-permissions-from-inputs.js#L10-L14
           # arbitre ignore=unknown-action-input
           permission-actions-variables: write
 
