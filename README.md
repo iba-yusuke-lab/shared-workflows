@@ -152,8 +152,15 @@ Blacksmith の無料枠は org 全体で数えるので、1 つでも抜ける�
 | `MANAGED_REPOS` | variable | 見張るリポジトリの名前のカンマ区切り（org 名は付けない） |
 | `RUNNER_SWITCH_ISSUE_REPO` | variable | 切り替えたときの Issue を立てるリポジトリの名前（private のもの。`MANAGED_REPOS` のどれか） |
 | `IBA_LAB_BOT_CLIENT_ID` | variable | GitHub App `iba-lab-bot` の Client ID |
-| `IBA_LAB_BOT_PRIVATE_KEY` | secret | このリポジトリ用に発行した `iba-lab-bot` の秘密鍵 |
 
 - GitHub App `iba-lab-bot` には、Actions の read と、Variables と Issues の read and write が必要
+- 秘密鍵は置かず、bot は GitHub App の workload federation で、このジョブの OIDC トークンを GitHub App のトークンに交換する
+  - このリポジトリは public なので、秘密鍵を置くと、漏えいしたときに GitHub App の全権限で install 先のすべてに届く
+- GitHub App `iba-lab-bot` の Credentials → Workload federation に、次のポリシーを置く
+  - Repository は `iba-yusuke-lab/shared-workflows`
+  - Workflow は `.github/workflows/runner-switch.yaml`
+  - Branch は `main`
+  - Trigger events は Selected events で、`schedule` と `workflow_dispatch`
+- ポリシーに合わない run は `401 Federated credential authentication failed` で落ち、ログに OIDC トークンの claim が出る
+  - Branch / Workflow / Trigger events のどれが claim と違うかを、ログの claim と見比べる
 - org の Free プランでは、private のリポジトリから org の variables と secrets を読めないので、リポジトリ単位で置く
-- 秘密鍵の台帳は、利用側のリポジトリの台帳にある
