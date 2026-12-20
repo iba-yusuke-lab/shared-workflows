@@ -34,6 +34,7 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read # checkout（変数と Issue は GitHub App のトークンで書く）
+      id-token: write # Create GitHub App token（OIDC トークンを GitHub App のトークンに交換する）
     env:
       # 見張るリポジトリと Issue を立てるリポジトリは、このリポジトリの Repository variables に置く。
       # コードに書かないのは、このリポジトリが public で、private のリポジトリの名前を出さないため（variables の値は外から見えない）。
@@ -53,17 +54,22 @@ jobs:
         with:
           persist-credentials: false
 
-      # 見張るリポジトリと、状態を置くこのリポジトリの変数を書く短命トークンを、iba-lab-bot の秘密鍵から作る。
+      # 見張るリポジトリと、状態を置くこのリポジトリの変数を書く短命トークンを、このジョブの OIDC トークンから作る。
+      # 秘密鍵でなく OIDC トークンにしているのは、public のこのリポジトリに秘密鍵を置かずに済むため。
+      # GitHub App の workload federation のポリシーが、このリポジトリの main で schedule か workflow_dispatch から走ったこのワークフローだけを信頼する。
+      # ref（OIDC）: https://github.com/actions/create-github-app-token/tree/acaece7d8da19e4b5d04e168913c70a76932682e#create-a-token-using-github-actions-oidc
       # repositories を書いているのは、トークンが届く範囲を見張るリポジトリとこのリポジトリだけにするため（owner だけを書くと install 先の全リポジトリに広がる）。
       # 権限は permission-* で、この bot が使う 3 つだけに絞る（GitHub App が持つほかの権限は、ほかのワークフローのためのもので、ここでは使わない）。
       # ref（repositories）: https://github.com/actions/create-github-app-token/tree/acaece7d8da19e4b5d04e168913c70a76932682e#repositories
       # ref（permission-*）: https://github.com/actions/create-github-app-token/tree/acaece7d8da19e4b5d04e168913c70a76932682e#permission-permission-name
       - name: Create GitHub App token
         id: app-token
+        # arbitre が private-key を必須の入力と扱うのは、arbitre に組み込まれた v3 の入力の一覧が、private-key を省略できるようになる前のものだから。
+        # ref: https://github.com/actions/create-github-app-token/blob/acaece7d8da19e4b5d04e168913c70a76932682e/action.yml#L15-L17
+        # arbitre ignore=missing-action-input
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ vars.IBA_LAB_BOT_CLIENT_ID }}
-          private-key: ${{ secrets.IBA_LAB_BOT_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
           repositories: ${{ format('{0},{1}', vars.MANAGED_REPOS, github.event.repository.name) }}
           permission-actions: read
